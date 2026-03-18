@@ -2,9 +2,10 @@ from dataclasses import dataclass
 from typing import List
 import re
 
+
 @dataclass
 class SasStepBlock:
-    step_type: str   # DATA eller PROC
+    step_type: str
     raw_text: str
     source_file: str
 
@@ -19,19 +20,23 @@ class SasSplitter:
 
     def split(self, sas_code: str, source_file: str) -> List[SasStepBlock]:
 
-        lines = sas_code.splitlines()
+        statements = re.split(r";\s*", sas_code)
 
         blocks: List[SasStepBlock] = []
         current_lines = []
         current_type = None
 
-        for line in lines:
+        for stmt in statements:
 
-            # hvis vi ikke er inde i et step endnu
+            stmt = stmt.strip()
+            if not stmt:
+                continue
+
+            line = stmt + ";"
+
             if current_type is None:
 
                 if self.DATA_START.match(line):
-                    
                     current_type = "DATA"
                     current_lines = [line]
                     continue
@@ -45,8 +50,7 @@ class SasSplitter:
 
                 current_lines.append(line)
 
-                # DATA step slutter altid ved RUN;
-                if current_type == "DATA" and self.RUN.match(line):
+                if current_type == "DATA" and "run;" in line.lower():
                     blocks.append(
                         SasStepBlock(
                             step_type="DATA",
@@ -58,8 +62,7 @@ class SasSplitter:
                     current_type = None
                     continue
 
-                # PROC step kan slutte ved RUN eller QUIT
-                if current_type == "PROC" and (self.RUN.match(line) or self.QUIT.match(line)):
+                if current_type == "PROC" and ("run;" in line.lower() or "quit;" in line.lower()):
                     blocks.append(
                         SasStepBlock(
                             step_type="PROC",
@@ -69,6 +72,5 @@ class SasSplitter:
                     )
                     current_lines = []
                     current_type = None
-                    continue
 
         return blocks

@@ -1,6 +1,4 @@
-data test; 
-set sashelp.class; 
-run;
+data test; set sashelp.class; run;
 
 proc sql;
 select *
