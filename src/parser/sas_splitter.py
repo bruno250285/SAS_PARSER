@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from typing import List
 import re
 
+from .patterns import DATA_START, PROC_START, RUN, QUIT
+
 
 @dataclass
 class SasStepBlock:
@@ -11,12 +13,6 @@ class SasStepBlock:
 
 
 class SasSplitter:
-
-    DATA_START = re.compile(r"^\s*data\b", re.IGNORECASE)
-    PROC_START = re.compile(r"^\s*proc\b", re.IGNORECASE)
-
-    RUN = re.compile(r"^\s*run\s*;\s*$", re.IGNORECASE)
-    QUIT = re.compile(r"^\s*quit\s*;\s*$", re.IGNORECASE)
 
     def split(self, sas_code: str, source_file: str) -> List[SasStepBlock]:
 
@@ -36,12 +32,12 @@ class SasSplitter:
 
             if current_type is None:
 
-                if self.DATA_START.match(line):
-                    current_type = "DATA"
+                if DATA_START.match(line):
+                    current_type = "DATASTEP"
                     current_lines = [line]
                     continue
 
-                if self.PROC_START.match(line):
+                if PROC_START.match(line):
                     current_type = "PROC"
                     current_lines = [line]
                     continue
@@ -50,10 +46,10 @@ class SasSplitter:
 
                 current_lines.append(line)
 
-                if current_type == "DATA" and "run;" in line.lower():
+                if current_type == "DATASTEP" and "run;" in line.lower():
                     blocks.append(
                         SasStepBlock(
-                            step_type="DATA",
+                            step_type="DATASTEP",
                             raw_text="\n".join(current_lines),
                             source_file=source_file
                         )

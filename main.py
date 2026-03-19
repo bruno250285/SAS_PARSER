@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
+
 from src.parser.sas_splitter import SasSplitter
+from src.parser.step_parser import StepParser
+from src.ir.nodes import ast_to_dict
 
 
 def read_sas_file(path: Path) -> str:
@@ -8,44 +11,42 @@ def read_sas_file(path: Path) -> str:
         return f.read()
 
 
-def block_to_dict(block, step_number):
-    return {
-        "step": step_number,
-        "source_file": block.source_file,
-        "step_type": block.step_type,
-        "raw_text": block.raw_text
-    }
-
-
 def main():
 
     sas_folder = Path("examples")
 
     splitter = SasSplitter()
-    all_blocks = []
+    parser = StepParser()
 
-    # find alle .sas filer
+    all_ast = []
+
     sas_files = sas_folder.glob("*.sas")
 
     for sas_file in sas_files:
 
-        print(f"Parsing file: {sas_file}")
+        print(f"\nParsing file: {sas_file}")
 
         sas_code = read_sas_file(sas_file)
 
+        # 1. Split
         blocks = splitter.split(sas_code, sas_file.name)
+        print(f"Found {len(blocks)} blocks")
 
-        for i, block in enumerate(blocks, start=1):
-            all_blocks.append(block_to_dict(block, i))
+        # 2. Parse
+        ast_nodes = parser.parse(blocks)
+        print(f"Generated {len(ast_nodes)} AST nodes")
+
+        # 3. Convert to dict (FIX)
+        all_ast.extend(ast_to_dict(ast_nodes))
 
     # skriv json
-    output_path = Path("output/split_steps.json")
+    output_path = Path("output/sas_ast.json")
     output_path.parent.mkdir(exist_ok=True)
 
     with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(all_blocks, f, indent=4)
+        json.dump(all_ast, f, indent=2)
 
-    print(f"\nOutput skrevet til: {output_path}")
+    print(f"\n✅ Output skrevet til: {output_path}")
 
 
 if __name__ == "__main__":
