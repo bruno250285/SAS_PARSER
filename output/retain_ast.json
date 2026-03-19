@@ -1,0 +1,43 @@
+[
+  {
+    "source_file": "retain.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "klasse_out",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "klasse",
+        "options": {}
+      }
+    ],
+    "statements": [
+      {
+        "type": "by",
+        "variables": [
+          "Sex"
+        ]
+      },
+      {
+        "type": "retain",
+        "variables": [
+          "tjek"
+        ]
+      },
+      {
+        "type": "if",
+        "condition": "first.sex or first.name",
+        "body": [
+          {
+            "type": "increment",
+            "target": "tjek",
+            "value": "1"
+          }
+        ]
+      }
+    ]
+  }
+]
