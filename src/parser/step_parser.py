@@ -45,28 +45,56 @@ class StepParser:
         options = {}
 
         matches = re.findall(r"\((.*?)\)", text)
+
         for match in matches:
-            parts = match.split("=")
-            if len(parts) == 2:
-                key = parts[0].strip().lower()
-                values = [v.strip() for v in parts[1].split()]
-                options[key] = values
+            key_match = re.match(r"(\w+)\s*=\s*(.+)", match)
+            if not key_match:
+                continue
+
+            key = key_match.group(1).lower()
+            value = key_match.group(2).strip()
+
+            # --- RENAME ---
+            if key == "rename":
+                rename_map = {}
+                pairs = value.split()
+
+                for pair in pairs:
+                    if "=" in pair:
+                        left, right = pair.split("=", 1)
+                        rename_map[left.strip()] = right.strip()
+
+                options[key] = rename_map
+
+            # --- KEEP / DROP ---
+            elif key in ["keep", "drop"]:
+                options[key] = [v.strip() for v in value.split()]
+
+            # --- fallback ---
+            else:
+                options[key] = value
 
         return options
+
+    # =========================
+    # TABLE EXTRACTION (ROBUST)
+    # =========================
 
     def _extract_table_refs(self, raw: str):
         table_refs = []
 
-        tokens = re.findall(r"\w+\s*(?:\([^)]*\))?", raw)
+        tokens = re.findall(r"\w+(?:\.\w+)?\s*(?:\([^)]*\))?", raw)
 
         for token in tokens:
             token = token.strip()
 
-            name_match = re.match(r"^(\w+)", token)
+            # navn (fx lib.table)
+            name_match = re.match(r"^(\w+(?:\.\w+)?)", token)
             if not name_match:
                 continue
 
             name = name_match.group(1)
+
             options = self._parse_dataset_options(token)
 
             table_refs.append(TableRef(name=name, options=options))

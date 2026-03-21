@@ -87,6 +87,32 @@ class OutputNode(StatementNode):
 
 
 @dataclass
+class DeleteNode(StatementNode):
+    def to_dict(self):
+        return {"type": "delete"}
+
+
+# ✅ NEW: DROP NODE
+@dataclass
+class DropNode(StatementNode):
+    variables: List[str]
+
+    def to_dict(self):
+        return {"type": "drop", "variables": self.variables}
+
+
+@dataclass
+class SubsettingIfNode(StatementNode):
+    condition: str
+
+    def to_dict(self):
+        return {
+            "type": "subsetting_if",
+            "condition": self.condition
+        }
+
+
+@dataclass
 class IncrementNode(StatementNode):
     target: str
     value: str
@@ -146,7 +172,7 @@ class LoopNode(StatementNode):
 
 
 # =========================
-# TABLE REF (NY!)
+# TABLE REF
 # =========================
 
 @dataclass

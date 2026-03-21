@@ -1,5 +1,161 @@
 [
   {
+    "source_file": "bestand.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "bestand",
+        "options": {
+          "rename": {
+            "(db07_kode": "db07",
+            "policenr": "polnr"
+          }
+        }
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "erhverv.arbskade",
+        "options": {
+          "keep": [
+            "aar",
+            "orgkd",
+            "arbkon",
+            "prmtot",
+            "geografi",
+            "policenr",
+            "arbtot",
+            "arbprd",
+            "arbkqr",
+            "arbkon",
+            "dsekode",
+            "okkode",
+            "dsekode",
+            "tot",
+            "infoprm",
+            "start",
+            "slut",
+            "db07_kode",
+            "litra"
+          ]
+        }
+      }
+    ],
+    "statements": [
+      {
+        "type": "if",
+        "condition": "orgkd in ('O' 'J')",
+        "body": [
+          {
+            "type": "subsetting_if",
+            "condition": "aar>=2003"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "condition": "orgkd='N' & aar<=2004",
+        "body": [
+          {
+            "type": "delete"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source_file": "bestand.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "bestand2",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "erhverv",
+        "options": {}
+      },
+      {
+        "name": "arbskade",
+        "options": {
+          "keep": [
+            "aar",
+            "orgkd",
+            "arbkon",
+            "prmtot",
+            "geografi",
+            "policenr",
+            "arbtot",
+            "arbprd",
+            "arbkqr",
+            "arbkon",
+            "dsekode",
+            "okkode",
+            "dsekode",
+            "tot",
+            "infoprm",
+            "start",
+            "slut",
+            "db07_kode",
+            "litra"
+          ]
+        }
+      }
+    ],
+    "statements": [
+      {
+        "type": "if",
+        "condition": "orgkd in ('O' 'J')",
+        "body": [
+          {
+            "type": "subsetting_if",
+            "condition": "aar>=2003"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "condition": "orgkd='N' & aar<=2004",
+        "body": [
+          {
+            "type": "delete"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source_file": "class.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "output.class",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "sashelp.class",
+        "options": {
+          "keep": [
+            "name",
+            "sex"
+          ]
+        }
+      }
+    ],
+    "statements": [
+      {
+        "type": "drop",
+        "variables": [
+          "sex"
+        ]
+      }
+    ]
+  },
+  {
     "source_file": "nest.sas",
     "type": "data_step",
     "output_tables": [

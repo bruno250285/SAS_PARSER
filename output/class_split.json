@@ -1,0 +1,7 @@
+[
+  {
+    "step_type": "DATASTEP",
+    "raw_text": "data output.class;\nset sashelp.class (keep=name sex);\ndrop sex;\nrun;",
+    "source_file": "class.sas"
+  }
+]

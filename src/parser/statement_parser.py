@@ -1,7 +1,5 @@
-# src/parser/statement_parser.py
-
 import re
-from typing import List, Optional
+from typing import List
 
 from src.ir.nodes import (
     StatementNode,
@@ -11,7 +9,10 @@ from src.ir.nodes import (
     OutputNode,
     IncrementNode,
     RetainNode,
-    ByNode
+    ByNode,
+    DeleteNode,
+    SubsettingIfNode,
+    DropNode  # ✅ NEW
 )
 
 from src.parser.expression_parser import ExpressionParser
@@ -34,11 +35,16 @@ class SASStatementParser:
             if not stmt:
                 continue
 
-            # ignore metadata
             if self._is_data(stmt) or self._is_set(stmt) or self._is_run(stmt):
                 continue
 
-            # BY 👇
+            # SUBSETTING IF (if cond;)
+            m = re.match(r"^if\s+(.+)$", stmt, re.IGNORECASE)
+            if m and "then" not in stmt.lower():
+                stack[-1].append(SubsettingIfNode(condition=m.group(1)))
+                continue
+
+            # BY
             by = self._parse_by(stmt)
             if by:
                 stack[-1].append(by)
@@ -48,6 +54,12 @@ class SASStatementParser:
             retain = self._parse_retain(stmt)
             if retain:
                 stack[-1].append(retain)
+                continue
+
+            # ✅ DROP (NEW)
+            drop = self._parse_drop(stmt)
+            if drop:
+                stack[-1].append(drop)
                 continue
 
             # IF ... DO
@@ -63,7 +75,7 @@ class SASStatementParser:
                     stack.pop()
                 continue
 
-            # single-line IF
+            # SINGLE LINE IF
             single_if = self._parse_single_if(stmt)
             if single_if:
                 stack[-1].append(single_if)
@@ -97,6 +109,11 @@ class SASStatementParser:
                 stack[-1].append(OutputNode())
                 continue
 
+            # DELETE
+            if stmt.lower() == "delete":
+                stack[-1].append(DeleteNode())
+                continue
+
             # ASSIGNMENT
             assign = self._parse_assignment(stmt)
             if assign:
@@ -110,6 +127,12 @@ class SASStatementParser:
     # ---------------------------
     # PARSERS
     # ---------------------------
+
+    def _parse_drop(self, stmt):  # ✅ NEW
+        m = re.match(r"^drop\s+(.+)$", stmt, re.IGNORECASE)
+        if m:
+            return DropNode([v.strip() for v in m.group(1).split()])
+        return None
 
     def _parse_by(self, stmt):
         m = re.match(r"^by\s+(.+)$", stmt, re.IGNORECASE)
@@ -135,13 +158,14 @@ class SASStatementParser:
             return None
 
         cond = m.group(1)
-        action = m.group(2)
+        action = m.group(2).strip()
 
-        body = self._parse_inline(action)
-        if body:
-            return IfNode(condition=cond, body=[body])
+        body_node = self._parse_inline(action)
 
-        return None
+        if body_node:
+            return IfNode(condition=cond, body=[body_node])
+
+        return IfNode(condition=cond, body=[])
 
     def _parse_else(self, stmt):
         m = re.match(r"^else\s+(.+)$", stmt, re.IGNORECASE)
@@ -151,6 +175,17 @@ class SASStatementParser:
 
     def _parse_inline(self, stmt):
         stmt = stmt.strip()
+
+        if stmt.lower() == "delete":
+            return DeleteNode()
+
+        nested_if = self._parse_single_if(stmt)
+        if nested_if:
+            return nested_if
+
+        m = re.match(r"^if\s+(.+)$", stmt, re.IGNORECASE)
+        if m:
+            return SubsettingIfNode(condition=m.group(1))
 
         if stmt.lower() == "output":
             return OutputNode()
