@@ -1,0 +1,25 @@
+---
+alwaysApply: true
+---
+# SAS to SQL architecture
+
+Project architecture:
+
+SAS code
+-> sas_splitter
+-> step_parser
+-> statement_parser
+-> expression_parser
+-> AST
+-> AST to IR
+-> LLM prompt building
+-> LLM SQL generation
+
+Rules:
+- Keep parsing, AST, IR, and SQL generation separate.
+- Do not generate SQL directly from AST unless explicitly requested.
+- Treat IR as the main semantic representation before SQL generation.
+- Keep changes small and incremental.
+- Do not remove or rewrite existing parser code unless necessary.
+- Prefer adding new modules instead of changing stable parser modules.
+- When architecture changes, update docs/IR_DESIGN.md.

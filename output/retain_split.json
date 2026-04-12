@@ -1,7 +1,0 @@
-[
-  {
-    "step_type": "DATASTEP",
-    "raw_text": "data klasse_out;\nset klasse;\nby Sex;\nretain tjek;\nif first.sex or first.name then tjek + 1;\nrun;",
-    "source_file": "retain.sas"
-  }
-]

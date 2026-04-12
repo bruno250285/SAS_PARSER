@@ -1,7 +1,7 @@
 # parser/expression_parser.py
 
 import re
-from src.ir.nodes import (
+from src.ast.nodes import (
     LiteralNode,
     VariableNode,
     BinaryOpNode,

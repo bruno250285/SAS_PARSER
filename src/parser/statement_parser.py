@@ -1,7 +1,7 @@
 import re
 from typing import List
 
-from src.ir.nodes import (
+from src.ast.nodes import (
     StatementNode,
     AssignmentNode,
     IfNode,

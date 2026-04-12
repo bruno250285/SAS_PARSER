@@ -1,7 +1,0 @@
-[
-  {
-    "step_type": "DATASTEP",
-    "raw_text": "data korbestand(drop=ant I);\nset bestand;\nif year(start)=year(slut-1) then output;\nif year(slut-1)>year(start) then do;\nant=year(slut-1)-year(start)+1;\nsluth=slut;\ndo I=1 to ant;\naar=year(start);\nif I=ant then slut=sluth;\nelse slut=input('01jan'!!left(aar+1),date9.);\narbtot=tot*(slut-start)/\n             (intnx('year',start,1)-intnx('year',start,0));\nprmtot=infoprm*(slut-start)/\n             (intnx('year',start,1)-intnx('year',start,0));\noutput;\nstart=input('01jan'!!left(aar+1),date9.);\nend;\nend;\nrun;",
-    "source_file": "nest.sas"
-  }
-]

@@ -1,0 +1,139 @@
+[
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "out",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "a",
+        "options": {
+          "in": "a",
+          "rename": {
+            "id": "key"
+          }
+        }
+      },
+      {
+        "name": "b",
+        "options": {
+          "in": "b",
+          "rename": {
+            "id": "key"
+          }
+        }
+      }
+    ],
+    "statements": [
+      {
+        "type": "merge",
+        "tables": [
+          {
+            "name": "a",
+            "options": {
+              "in": "a",
+              "rename": {
+                "id": "key"
+              }
+            }
+          },
+          {
+            "name": "b",
+            "options": {
+              "in": "b",
+              "rename": {
+                "id": "key"
+              }
+            }
+          }
+        ],
+        "by": [
+          "key"
+        ],
+        "join_type": "left"
+      },
+      {
+        "type": "by",
+        "variables": [
+          "key"
+        ]
+      },
+      {
+        "type": "subsetting_if",
+        "condition": "a"
+      }
+    ]
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "output.tabel",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "out",
+        "options": {}
+      }
+    ],
+    "statements": []
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "work.out",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "work.out",
+        "options": {}
+      }
+    ],
+    "statements": []
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "output.tabel1",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "work.out",
+        "options": {}
+      }
+    ],
+    "statements": []
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "output.tabel2",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "output.tabel1",
+        "options": {}
+      }
+    ],
+    "statements": []
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "source_file": "merge_left.sas",
+    "plan": {
+      "nodes": [
+        {
+          "step_index": 0,
+          "output_table": {
+            "libname": "work",
+            "name": "out",
+            "full_name": "work.out"
+          },
+          "input_tables": [
+            {
+              "libname": null,
+              "name": "a",
+              "full_name": "a"
+            },
+            {
+              "libname": null,
+              "name": "b",
+              "full_name": "b"
+            }
+          ],
+          "materialization": "model"
+        },
+        {
+          "step_index": 1,
+          "output_table": {
+            "libname": "output",
+            "name": "tabel",
+            "full_name": "output.tabel"
+          },
+          "input_tables": [
+            {
+              "libname": null,
+              "name": "out",
+              "full_name": "out"
+            }
+          ],
+          "materialization": "model"
+        },
+        {
+          "step_index": 2,
+          "output_table": {
+            "libname": "work",
+            "name": "out",
+            "full_name": "work.out"
+          },
+          "input_tables": [
+            {
+              "libname": "work",
+              "name": "out",
+              "full_name": "work.out"
+            }
+          ],
+          "materialization": "cte"
+        },
+        {
+          "step_index": 3,
+          "output_table": {
+            "libname": "output",
+            "name": "tabel1",
+            "full_name": "output.tabel1"
+          },
+          "input_tables": [
+            {
+              "libname": "work",
+              "name": "out",
+              "full_name": "work.out"
+            }
+          ],
+          "materialization": "model"
+        },
+        {
+          "step_index": 4,
+          "output_table": {
+            "libname": "output",
+            "name": "tabel2",
+            "full_name": "output.tabel2"
+          },
+          "input_tables": [
+            {
+              "libname": "output",
+              "name": "tabel1",
+              "full_name": "output.tabel1"
+            }
+          ],
+          "materialization": "model"
+        }
+      ]
+    }
+  }
+]

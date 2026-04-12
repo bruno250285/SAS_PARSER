@@ -1,0 +1,17 @@
+---
+alwaysApply: true
+---
+# SAS to SQL generation rules
+
+When generating SQL in this repository:
+
+- Use the original SAS code as source context.
+- Use AST as structural reference.
+- Use IR as the primary semantic representation.
+- Prefer readable SQL over compact SQL.
+- Preserve filtering semantics from subsetting IF.
+- Convert MERGE and BY logic into JOIN semantics using inferred join types.
+- Convert assignments into derived SQL columns.
+- Do not invent business logic not present in SAS, AST, or IR.
+- If something is unsupported or uncertain, state assumptions clearly.
+- Prefer best-effort output with explicit assumptions over silent guessing.

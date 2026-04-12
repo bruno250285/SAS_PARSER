@@ -6,6 +6,9 @@ DATA_START = re.compile(r"^\s*data\s+(.+?);", re.IGNORECASE)
 # --- SET statement ---
 SET_SOURCE = re.compile(r"^\s*set\s+([^;]+);", re.IGNORECASE)
 
+# --- MERGE statement (NEW) ---
+MERGE_SOURCE = re.compile(r"^\s*merge\s+([^;]+);", re.IGNORECASE)
+
 # --- PROC step ---
 PROC_START = re.compile(r"^\s*proc\s+(\w+)", re.IGNORECASE)
 

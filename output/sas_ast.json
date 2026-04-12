@@ -1,414 +1,139 @@
 [
   {
-    "source_file": "bestand.sas",
+    "source_file": "merge_left.sas",
     "type": "data_step",
     "output_tables": [
       {
-        "name": "bestand",
+        "name": "out",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "a",
         "options": {
+          "in": "a",
           "rename": {
-            "(db07_kode": "db07",
-            "policenr": "polnr"
+            "id": "key"
           }
         }
-      }
-    ],
-    "input_tables": [
+      },
       {
-        "name": "erhverv.arbskade",
+        "name": "b",
         "options": {
-          "keep": [
-            "aar",
-            "orgkd",
-            "arbkon",
-            "prmtot",
-            "geografi",
-            "policenr",
-            "arbtot",
-            "arbprd",
-            "arbkqr",
-            "arbkon",
-            "dsekode",
-            "okkode",
-            "dsekode",
-            "tot",
-            "infoprm",
-            "start",
-            "slut",
-            "db07_kode",
-            "litra"
-          ]
+          "in": "b",
+          "rename": {
+            "id": "key"
+          }
         }
       }
     ],
     "statements": [
       {
-        "type": "if",
-        "condition": "orgkd in ('O' 'J')",
-        "body": [
+        "type": "merge",
+        "tables": [
           {
-            "type": "subsetting_if",
-            "condition": "aar>=2003"
-          }
-        ]
-      },
-      {
-        "type": "if",
-        "condition": "orgkd='N' & aar<=2004",
-        "body": [
-          {
-            "type": "delete"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "source_file": "bestand.sas",
-    "type": "data_step",
-    "output_tables": [
-      {
-        "name": "bestand2",
-        "options": {}
-      }
-    ],
-    "input_tables": [
-      {
-        "name": "erhverv",
-        "options": {}
-      },
-      {
-        "name": "arbskade",
-        "options": {
-          "keep": [
-            "aar",
-            "orgkd",
-            "arbkon",
-            "prmtot",
-            "geografi",
-            "policenr",
-            "arbtot",
-            "arbprd",
-            "arbkqr",
-            "arbkon",
-            "dsekode",
-            "okkode",
-            "dsekode",
-            "tot",
-            "infoprm",
-            "start",
-            "slut",
-            "db07_kode",
-            "litra"
-          ]
-        }
-      }
-    ],
-    "statements": [
-      {
-        "type": "if",
-        "condition": "orgkd in ('O' 'J')",
-        "body": [
-          {
-            "type": "subsetting_if",
-            "condition": "aar>=2003"
-          }
-        ]
-      },
-      {
-        "type": "if",
-        "condition": "orgkd='N' & aar<=2004",
-        "body": [
-          {
-            "type": "delete"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "source_file": "class.sas",
-    "type": "data_step",
-    "output_tables": [
-      {
-        "name": "output.class",
-        "options": {}
-      }
-    ],
-    "input_tables": [
-      {
-        "name": "sashelp.class",
-        "options": {
-          "keep": [
-            "name",
-            "sex"
-          ]
-        }
-      }
-    ],
-    "statements": [
-      {
-        "type": "drop",
-        "variables": [
-          "sex"
-        ]
-      }
-    ]
-  },
-  {
-    "source_file": "nest.sas",
-    "type": "data_step",
-    "output_tables": [
-      {
-        "name": "korbestand",
-        "options": {
-          "drop": [
-            "ant",
-            "I"
-          ]
-        }
-      }
-    ],
-    "input_tables": [
-      {
-        "name": "bestand",
-        "options": {}
-      }
-    ],
-    "statements": [
-      {
-        "type": "if",
-        "condition": "year(start)=year(slut-1)",
-        "body": [
-          {
-            "type": "output"
-          }
-        ]
-      },
-      {
-        "type": "if",
-        "condition": "year(slut-1)>year(start)",
-        "body": [
-          {
-            "type": "assignment",
-            "target": "ant",
-            "expression": {
-              "type": "binary_op",
-              "left": {
-                "type": "binary_op",
-                "left": {
-                  "type": "function_call",
-                  "name": "year",
-                  "args": [
-                    {
-                      "type": "binary_op",
-                      "left": {
-                        "type": "variable",
-                        "name": "slut"
-                      },
-                      "op": "-",
-                      "right": {
-                        "type": "literal",
-                        "value": "1"
-                      }
-                    }
-                  ]
-                },
-                "op": "-",
-                "right": {
-                  "type": "function_call",
-                  "name": "year",
-                  "args": [
-                    {
-                      "type": "variable",
-                      "name": "start"
-                    }
-                  ]
-                }
-              },
-              "op": "+",
-              "right": {
-                "type": "literal",
-                "value": "1"
+            "name": "a",
+            "options": {
+              "in": "a",
+              "rename": {
+                "id": "key"
               }
             }
           },
           {
-            "type": "assignment",
-            "target": "sluth",
-            "expression": {
-              "type": "variable",
-              "name": "slut"
-            }
-          },
-          {
-            "type": "loop",
-            "variable": "I",
-            "start": "1",
-            "end": "ant",
-            "body": [
-              {
-                "type": "assignment",
-                "target": "aar",
-                "expression": {
-                  "type": "function_call",
-                  "name": "year",
-                  "args": [
-                    {
-                      "type": "variable",
-                      "name": "start"
-                    }
-                  ]
-                }
-              },
-              {
-                "type": "if",
-                "condition": "I=ant",
-                "body": [
-                  {
-                    "type": "assignment",
-                    "target": "slut",
-                    "expression": {
-                      "type": "variable",
-                      "name": "sluth"
-                    }
-                  }
-                ],
-                "else_body": [
-                  {
-                    "type": "assignment",
-                    "target": "slut",
-                    "expression": {
-                      "type": "function_call",
-                      "name": "input",
-                      "args": [
-                        {
-                          "type": "variable",
-                          "name": "'01jan'!!left(aar+1)"
-                        },
-                        {
-                          "type": "variable",
-                          "name": "date9."
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "assignment",
-                "target": "arbtot",
-                "expression": {
-                  "type": "binary_op",
-                  "left": {
-                    "type": "variable",
-                    "name": "tot"
-                  },
-                  "op": "*",
-                  "right": {
-                    "type": "binary_op",
-                    "left": {
-                      "type": "variable",
-                      "name": "(slut-start)"
-                    },
-                    "op": "/",
-                    "right": {
-                      "type": "variable",
-                      "name": "(intnx('year',start,1)-intnx('year',start,0))"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "assignment",
-                "target": "prmtot",
-                "expression": {
-                  "type": "binary_op",
-                  "left": {
-                    "type": "variable",
-                    "name": "infoprm"
-                  },
-                  "op": "*",
-                  "right": {
-                    "type": "binary_op",
-                    "left": {
-                      "type": "variable",
-                      "name": "(slut-start)"
-                    },
-                    "op": "/",
-                    "right": {
-                      "type": "variable",
-                      "name": "(intnx('year',start,1)-intnx('year',start,0))"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "output"
-              },
-              {
-                "type": "assignment",
-                "target": "start",
-                "expression": {
-                  "type": "function_call",
-                  "name": "input",
-                  "args": [
-                    {
-                      "type": "variable",
-                      "name": "'01jan'!!left(aar+1)"
-                    },
-                    {
-                      "type": "variable",
-                      "name": "date9."
-                    }
-                  ]
-                }
+            "name": "b",
+            "options": {
+              "in": "b",
+              "rename": {
+                "id": "key"
               }
-            ]
+            }
           }
-        ]
-      }
-    ]
-  },
-  {
-    "source_file": "retain.sas",
-    "type": "data_step",
-    "output_tables": [
-      {
-        "name": "klasse_out",
-        "options": {}
-      }
-    ],
-    "input_tables": [
-      {
-        "name": "klasse",
-        "options": {}
-      }
-    ],
-    "statements": [
+        ],
+        "by": [
+          "key"
+        ],
+        "join_type": "left"
+      },
       {
         "type": "by",
         "variables": [
-          "Sex"
+          "key"
         ]
       },
       {
-        "type": "retain",
-        "variables": [
-          "tjek"
-        ]
-      },
-      {
-        "type": "if",
-        "condition": "first.sex or first.name",
-        "body": [
-          {
-            "type": "increment",
-            "target": "tjek",
-            "value": "1"
-          }
-        ]
+        "type": "subsetting_if",
+        "condition": "a"
       }
     ]
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "output.tabel",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "out",
+        "options": {}
+      }
+    ],
+    "statements": []
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "work.out",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "work.out",
+        "options": {}
+      }
+    ],
+    "statements": []
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "output.tabel1",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "work.out",
+        "options": {}
+      }
+    ],
+    "statements": []
+  },
+  {
+    "source_file": "merge_left.sas",
+    "type": "data_step",
+    "output_tables": [
+      {
+        "name": "output.tabel2",
+        "options": {}
+      }
+    ],
+    "input_tables": [
+      {
+        "name": "output.tabel1",
+        "options": {}
+      }
+    ],
+    "statements": []
   }
 ]

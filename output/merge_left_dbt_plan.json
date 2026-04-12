@@ -1,0 +1,109 @@
+{
+  "nodes": [
+    {
+      "step_index": 0,
+      "output_table": {
+        "libname": "work",
+        "name": "out"
+      },
+      "output_versioned_name": "work.out__s0",
+      "input_tables": [
+        {
+          "libname": null,
+          "name": "a"
+        },
+        {
+          "libname": null,
+          "name": "b"
+        }
+      ],
+      "resolved_input_versioned_names": [
+        "work.a",
+        "work.b"
+      ],
+      "materialization": "model",
+      "reuse_count": 2,
+      "planning_reason": "WORK table version reused 2 times downstream"
+    },
+    {
+      "step_index": 1,
+      "output_table": {
+        "libname": "output",
+        "name": "tabel"
+      },
+      "output_versioned_name": "output.tabel__s1",
+      "input_tables": [
+        {
+          "libname": null,
+          "name": "out"
+        }
+      ],
+      "resolved_input_versioned_names": [
+        "work.out__s0"
+      ],
+      "materialization": "model",
+      "reuse_count": 0,
+      "planning_reason": "Non-WORK output is materialized as model"
+    },
+    {
+      "step_index": 2,
+      "output_table": {
+        "libname": "work",
+        "name": "out"
+      },
+      "output_versioned_name": "work.out__s2",
+      "input_tables": [
+        {
+          "libname": "work",
+          "name": "out"
+        }
+      ],
+      "resolved_input_versioned_names": [
+        "work.out__s0"
+      ],
+      "materialization": "cte",
+      "reuse_count": 1,
+      "planning_reason": "WORK table version reused 1 time downstream"
+    },
+    {
+      "step_index": 3,
+      "output_table": {
+        "libname": "output",
+        "name": "tabel1"
+      },
+      "output_versioned_name": "output.tabel1__s3",
+      "input_tables": [
+        {
+          "libname": "work",
+          "name": "out"
+        }
+      ],
+      "resolved_input_versioned_names": [
+        "work.out__s2"
+      ],
+      "materialization": "model",
+      "reuse_count": 1,
+      "planning_reason": "Non-WORK output is materialized as model"
+    },
+    {
+      "step_index": 4,
+      "output_table": {
+        "libname": "output",
+        "name": "tabel2"
+      },
+      "output_versioned_name": "output.tabel2__s4",
+      "input_tables": [
+        {
+          "libname": "output",
+          "name": "tabel1"
+        }
+      ],
+      "resolved_input_versioned_names": [
+        "output.tabel1__s3"
+      ],
+      "materialization": "model",
+      "reuse_count": 0,
+      "planning_reason": "Non-WORK output is materialized as model"
+    }
+  ]
+}

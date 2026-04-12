@@ -1,0 +1,27 @@
+[
+  {
+    "step_type": "DATASTEP",
+    "raw_text": "data out;\nmerge a(in = a rename=(id=key)) b(in = b rename=(id=key));\nby key;\nif a;\nrun;",
+    "source_file": "merge_left.sas"
+  },
+  {
+    "step_type": "DATASTEP",
+    "raw_text": "data output.tabel;\nset out;\nrun;",
+    "source_file": "merge_left.sas"
+  },
+  {
+    "step_type": "DATASTEP",
+    "raw_text": "data work.out;\nset work.out;\nrun;",
+    "source_file": "merge_left.sas"
+  },
+  {
+    "step_type": "DATASTEP",
+    "raw_text": "data output.tabel1;\nset work.out;\nrun;",
+    "source_file": "merge_left.sas"
+  },
+  {
+    "step_type": "DATASTEP",
+    "raw_text": "data output.tabel2;\nset output.tabel1;\nrun;",
+    "source_file": "merge_left.sas"
+  }
+]
