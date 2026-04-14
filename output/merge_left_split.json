@@ -16,7 +16,7 @@
   },
   {
     "step_type": "DATASTEP",
-    "raw_text": "data output.tabel1;\nset work.out;\nrun;",
+    "raw_text": "data output.tabel1;\nset work.out;\ntest = 1;\nrun;",
     "source_file": "merge_left.sas"
   },
   {

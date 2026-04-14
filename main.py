@@ -9,7 +9,7 @@ from src.transform.ast_to_ir import ast_to_ir
 from src.ir.serialize import save_ir
 from src.generator.ir_to_sql import ir_list_to_sql
 from src.dbt.ast_to_dbt_plan import ast_to_dbt_plan
-from src.dbt.serialize import save_dbt_plan
+from src.dbt.serialize import save_dbt_plan, plan_to_dict
 
 
 def read_sas_file(path: Path) -> str:
@@ -58,7 +58,7 @@ def main() -> None:
     all_ast_dicts = []
     all_ir_nodes = []
     all_sql_statements = []
-    all_dbt_plan_dicts = []
+    all_dbt_plans = []
 
     sas_files = sorted(sas_folder.glob("*.sas"))
 
@@ -112,32 +112,10 @@ def main() -> None:
         save_dbt_plan(dbt_plan, dbt_plan_output_path)
         print(f"💾 dbt plan skrevet til: {dbt_plan_output_path}")
 
-        # Keep combined dbt plan output as plain dicts for one shared file
-        all_dbt_plan_dicts.append(
+        all_dbt_plans.append(
             {
                 "source_file": sas_file.name,
-                "plan": {
-                    "nodes": [
-                        {
-                            "step_index": node.step_index,
-                            "output_table": {
-                                "libname": node.output_table.libname,
-                                "name": node.output_table.name,
-                                "full_name": node.output_table.full_name,
-                            },
-                            "input_tables": [
-                                {
-                                    "libname": ref.libname,
-                                    "name": ref.name,
-                                    "full_name": ref.full_name,
-                                }
-                                for ref in node.input_tables
-                            ],
-                            "materialization": node.materialization,
-                        }
-                        for node in dbt_plan.nodes
-                    ]
-                },
+                "plan": plan_to_dict(dbt_plan),
             }
         )
 
@@ -161,7 +139,7 @@ def main() -> None:
 
     # 11. Save combined dbt plan
     combined_dbt_plan_output = output_folder / "sas_dbt_plan.json"
-    write_json(all_dbt_plan_dicts, combined_dbt_plan_output)
+    write_json(all_dbt_plans, combined_dbt_plan_output)
     print(f"💾 Samlet dbt plan skrevet til: {combined_dbt_plan_output}")
 
     # 12. Save combined SQL

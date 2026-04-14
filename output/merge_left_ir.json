@@ -39,7 +39,14 @@
     "target_table": "output.tabel1",
     "source_table": "work.out",
     "joins": [],
-    "assignments": [],
+    "assignments": [
+      {
+        "target": "test",
+        "expression": {
+          "sql": "1"
+        }
+      }
+    ],
     "filters": [],
     "drop_columns": []
   },

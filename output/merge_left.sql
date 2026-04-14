@@ -18,7 +18,8 @@ FROM work.out;
 
 CREATE TABLE output.tabel1 AS
 SELECT
-  *
+  *,
+  1 AS test
 FROM work.out;
 
 CREATE TABLE output.tabel2 AS

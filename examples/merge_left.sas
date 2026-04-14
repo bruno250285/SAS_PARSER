@@ -14,6 +14,7 @@ run;
 
 data output.tabel1;
   set work.out;
+  test = 1;
 run;
 
 data output.tabel2;
